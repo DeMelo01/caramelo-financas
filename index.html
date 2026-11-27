@@ -244,7 +244,7 @@ footer p{margin:6px 0}
   </div>
 </section>
 
-<div class="bar" id="bar"><div><b>Caramelo Finanças</b><small>Pagamento único de R$ <span class="pz">47</span></small></div><a class="cta" href="#oferta">Quero</a></div>
+<div class="bar" id="bar"><div><b>Caramelo Finanças</b><small>Pagamento único de R$ <span class="pz">47</span></small></div><a class="cta" id="checkout2" href="#oferta">Quero</a></div>
 
 <footer>
   <div class="wrap">
@@ -256,10 +256,11 @@ footer p{margin:6px 0}
 
 <script>
 /* ===== EDITE AQUI ===== */
-const LINK_CHECKOUT = "https://pay.kiwify.com.br/SEU-LINK-AQUI";
+const LINK_CHECKOUT = "https://pay.kiwify.com.br/0zD8h9z";
 const PRECO = "47";
 /* ====================== */
 document.getElementById("checkout").href = LINK_CHECKOUT;
+document.getElementById("checkout2").href = LINK_CHECKOUT;
 document.getElementById("preco").textContent = PRECO;
 document.querySelectorAll(".pz").forEach(e => e.textContent = PRECO);
 
