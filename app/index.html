@@ -166,6 +166,10 @@ button{cursor:pointer}
 .limit .mid{flex:1;min-width:0}
 .limit input{width:104px;text-align:right;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px}
 .small{font-size:12px;color:var(--muted)}
+.has-badge .tabs{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+.has-badge .app{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+.has-badge .toast{bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+.has-badge .sheet{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 .how{display:grid;gap:14px}
 .step{display:flex;gap:12px;align-items:flex-start}
 .step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-weight:800;font-size:13px}
@@ -621,6 +625,10 @@ document.addEventListener("submit", e=>{
   toast("Prazer, " + n + "! Toque no + para anotar seu primeiro gasto.");
 });
 document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeSheet(); });
+/* Netlify (plano grátis) coloca um selo fixo no canto de baixo. Quando ele aparece, subimos a barra para não ficar escondida. */
+(function(){ const mark = () => document.documentElement.classList.toggle("has-badge", !!document.getElementById("nl-badge-frame"));
+  new MutationObserver(mark).observe(document.body, {childList: true}); mark(); })();
+
 try { const t = localStorage.getItem(KEY+"-theme"); if (t && t!=="auto") document.documentElement.dataset.theme = t; } catch(e){}
 render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js", {scope:"/app/"}).catch(()=>{});

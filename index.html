@@ -116,6 +116,8 @@ footer p{margin:6px 0}
 .js .rv.in{opacity:1;transform:none}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(10,21,64,.15);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .35s}
 .bar.on{transform:none}
+.endspace{height:76px}.has-badge .endspace{height:150px}
+.has-badge .bar{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 .bar div{flex:1;min-width:0;line-height:1.2}
 .bar b{display:block;font-weight:900}
 .bar small{color:var(--muted)}
@@ -252,7 +254,7 @@ footer p{margin:6px 0}
     <p>Ferramenta de organização financeira. Não é recomendação de investimento.</p>
   </div>
 </footer>
-<div style="height:76px"></div>
+<div class="endspace"></div>
 
 <script>
 /* ===== EDITE AQUI ===== */
@@ -287,6 +289,10 @@ const onScroll = () => {
   bar.classList.toggle("on", passouHero && !vendoOferta);
 };
 addEventListener("scroll", onScroll, {passive: true}); onScroll();
+/* Netlify (plano grátis) coloca um selo fixo no canto de baixo. Quando ele aparece, subimos a barra para não ficar escondida. */
+(function(){ const mark = () => document.documentElement.classList.toggle("has-badge", !!document.getElementById("nl-badge-frame"));
+  new MutationObserver(mark).observe(document.body, {childList: true}); mark(); })();
+
 </script>
 </body>
 </html>
