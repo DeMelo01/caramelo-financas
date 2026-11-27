@@ -42,11 +42,13 @@ h3{font-size:19px;font-weight:800}
 .hero{color:#fff;padding-block:28px 0;overflow:hidden}
 .nav{display:flex;align-items:center;gap:10px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 .nav img{width:40px;height:40px;border-radius:12px;border:2px solid var(--gold)}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end;margin-top:36px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;margin-top:36px}
 .hero-copy{padding-bottom:56px;display:grid;gap:22px;justify-items:start}
 .hero-copy p{margin:0;font-size:20px;color:var(--sky);font-weight:600;max-width:34ch}
-.phone{width:min(330px,100%);margin:0 auto;border-radius:38px 38px 0 0;border:10px solid #0B1640;border-bottom:0;overflow:hidden;box-shadow:0 -10px 60px rgba(0,0,0,.35);background:#0B1640}
-.phone img{width:100%;aspect-ratio:390/700;object-fit:cover;object-position:top}
+.phone{position:relative;width:min(330px,100%);margin:0 auto 48px;border-radius:40px;border:10px solid #0B1640;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 6px rgba(255,199,44,.25);background:#0B1640;animation:float 6s ease-in-out infinite}
+.phone video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+.sound{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:999px;padding:9px 16px;font:800 14px var(--font);background:rgba(10,21,64,.78);color:#fff;backdrop-filter:blur(6px);cursor:pointer;white-space:nowrap}
+.sound:focus-visible{outline:3px solid var(--gold)}
 
 /* sections */
 section{padding-block:72px}
@@ -90,6 +92,35 @@ details p{margin:10px 0 0;color:var(--muted)}
 footer{background:var(--navy);color:var(--sky);font-size:14px;padding-block:32px calc(32px + env(safe-area-inset-bottom,0px))}
 footer p{margin:6px 0}
 
+/* motion */
+.stripes{background-size:118.79px 118.79px,auto;animation:slide 7s linear infinite}
+.stripes{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 34px,transparent 34px 84px),radial-gradient(120% 90% at 50% 35%,var(--royal),var(--navy))}
+@keyframes slide{to{background-position:118.79px 0,0 0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%{box-shadow:0 10px 24px rgba(232,66,63,.4),0 0 0 0 rgba(232,66,63,.55)}70%{box-shadow:0 10px 24px rgba(232,66,63,.4),0 0 0 18px rgba(232,66,63,0)}100%{box-shadow:0 10px 24px rgba(232,66,63,.4),0 0 0 0 rgba(232,66,63,0)}}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes wiggle{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-8deg)}94%{transform:rotate(8deg)}}
+@keyframes ticker{to{transform:translateX(-50%)}}
+.cta{position:relative;overflow:hidden;animation:pulse 2.2s infinite}
+.cta::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+.offer-card img.dog{animation:wiggle 4s ease-in-out infinite}
+.ticker{background:var(--gold);color:#2b2000;overflow:hidden;padding-block:14px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;font-size:15px}
+.ticker div{display:flex;gap:44px;width:max-content;animation:ticker 26s linear infinite}
+.ticker span{white-space:nowrap}
+.pain div,.steps div,details{transition:transform .25s,box-shadow .25s}
+.pain div:hover,.steps div:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(26,52,148,.15)}
+.shot{transition:transform .4s}
+.f:hover .shot{transform:translateY(-8px) rotate(-1.5deg)}
+.hl{color:var(--cta)}
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(10,21,64,.15);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .35s}
+.bar.on{transform:none}
+.bar div{flex:1;min-width:0;line-height:1.2}
+.bar b{display:block;font-weight:900}
+.bar small{color:var(--muted)}
+.bar .cta{padding:13px 20px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.stripes,.cta,.cta::after,.phone,.offer-card img.dog,.ticker div{animation:none}.js .rv{opacity:1;transform:none;transition:none}}
 @media (max-width:820px){
   .hero-grid,.f{grid-template-columns:1fr}
   .hero-copy{padding-bottom:8px}
@@ -115,18 +146,26 @@ footer p{margin:6px 0}
         <a class="cta" href="#oferta">Quero organizar meu dinheiro</a>
         <span class="note">Pagamento único. Sem mensalidade.</span>
       </div>
-      <div class="phone"><img src="/img/tela-inicio.webp" alt="Tela inicial do app mostrando quanto sobrou no mês" width="390" height="700"></div>
+      <div class="phone rv">
+        <video id="hv" src="/img/caramelo-financas.mp4" poster="/img/video-capa.jpg" autoplay muted loop playsinline preload="auto" aria-label="Vídeo mostrando o app Caramelo Finanças"></video>
+        <button class="sound" id="snd" type="button">🔊 Ativar som</button>
+      </div>
     </div>
   </div>
 </header>
 
+<div class="ticker" aria-hidden="true"><div>
+  <span>★ Sem mensalidade</span><span>★ Funciona sem internet</span><span>★ Android e iPhone</span><span>★ Garantia de 7 dias</span><span>★ Seus dados só no seu celular</span><span>★ Do canal Sempre no Azul</span>
+  <span>★ Sem mensalidade</span><span>★ Funciona sem internet</span><span>★ Android e iPhone</span><span>★ Garantia de 7 dias</span><span>★ Seus dados só no seu celular</span><span>★ Do canal Sempre no Azul</span>
+</div></div>
+
 <section>
   <div class="wrap center">
-    <h2>O salário cai e some. Você conhece essa história?</h2>
+    <h2 class="rv">O salário cai e <span class="hl">some</span>. Você conhece essa história?</h2>
     <div class="pain">
-      <div><b>😩</b>Chega no dia 20 e você não sabe para onde foi o dinheiro.</div>
-      <div><b>💳</b>A fatura do cartão cresce todo mês e os juros comem tudo.</div>
-      <div><b>🎯</b>Você quer guardar dinheiro, mas nunca sobra nada.</div>
+      <div class="rv"><b>😩</b>Chega no dia 20 e você não sabe para onde foi o dinheiro.</div>
+      <div class="rv"><b>💳</b>A fatura do cartão cresce todo mês e os juros comem tudo.</div>
+      <div class="rv"><b>🎯</b>Você quer guardar dinheiro, mas nunca sobra nada.</div>
     </div>
   </div>
 </section>
@@ -135,23 +174,23 @@ footer p{margin:6px 0}
   <div class="wrap">
     <div class="center"><h2>Tudo o que você precisa, <span class="u">sem complicação</span></h2></div>
     <div class="feat">
-      <div class="f">
+      <div class="f rv">
         <div class="shot"><img src="/img/tela-lancar.webp" alt="Tela de lançar um gasto" loading="lazy" width="390" height="844"></div>
         <div class="txt"><span class="eyebrow">Anote em segundos</span><h3>Gastou? Toque no + e pronto</h3><p>Escolha o valor e a categoria, e o app faz as contas. Mercado, delivery, Uber, aluguel: tudo separado sozinho.</p></div>
       </div>
-      <div class="f">
+      <div class="f rv">
         <div class="shot"><img src="/img/tela-inicio.webp" alt="Painel do mês com gastos por categoria" loading="lazy" width="390" height="844"></div>
         <div class="txt"><span class="eyebrow">Painel do mês</span><h3>Veja se você está no azul ou no vermelho</h3><p>Quanto entrou, quanto saiu, quanto sobrou e para onde foi cada real. O Caramelo ainda te dá um toque sobre onde dá pra apertar.</p></div>
       </div>
-      <div class="f">
+      <div class="f rv">
         <div class="shot"><img src="/img/tela-dividas.webp" alt="Plano para sair das dívidas" loading="lazy" width="390" height="844"></div>
         <div class="txt"><span class="eyebrow">Plano anti-dívidas</span><h3>Saiba qual dívida pagar primeiro</h3><p>Cadastre suas dívidas e o app monta o plano pelo método bola de neve. Ele mostra até o mês em que você fica livre.</p></div>
       </div>
-      <div class="f">
+      <div class="f rv">
         <div class="shot"><img src="/img/tela-orcamento.webp" alt="Orçamento com limite por categoria" loading="lazy" width="390" height="844"></div>
         <div class="txt"><span class="eyebrow">Orçamento</span><h3>Um limite para cada categoria</h3><p>Defina quanto pode gastar com cada coisa no mês. A barra fica amarela quando está perto do limite e vermelha quando estoura.</p></div>
       </div>
-      <div class="f">
+      <div class="f rv">
         <div class="shot"><img src="/img/tela-metas.webp" alt="Metas com progresso" loading="lazy" width="390" height="844"></div>
         <div class="txt"><span class="eyebrow">Metas e reserva</span><h3>Junte dinheiro para o que importa</h3><p>Reserva de emergência, viagem, carro. O app calcula quanto guardar por mês para chegar lá no prazo.</p></div>
       </div>
@@ -163,9 +202,9 @@ footer p{margin:6px 0}
   <div class="wrap center">
     <h2>Como funciona</h2>
     <div class="steps" style="text-align:left">
-      <div><h3>Garanta seu acesso</h3><p>Pague com Pix ou cartão. É um pagamento só.</p></div>
-      <div><h3>Receba o link no e-mail</h3><p>Na hora, junto com o bônus.</p></div>
-      <div><h3>Coloque na tela do celular</h3><p>Abra o link e toque em "Adicionar à tela inicial". Ele vira um app, inclusive sem internet.</p></div>
+      <div class="rv"><h3>Garanta seu acesso</h3><p>Pague com Pix ou cartão. É um pagamento só.</p></div>
+      <div class="rv"><h3>Receba o link no e-mail</h3><p>Na hora, junto com o bônus.</p></div>
+      <div class="rv"><h3>Coloque na tela do celular</h3><p>Abra o link e toque em "Adicionar à tela inicial". Ele vira um app, inclusive sem internet.</p></div>
     </div>
   </div>
 </section>
@@ -173,7 +212,7 @@ footer p{margin:6px 0}
 <section class="offer stripes" id="oferta">
   <div class="wrap">
     <div class="center" style="margin-bottom:90px"><h2>Comece hoje a ficar <span class="u">sempre no azul</span></h2></div>
-    <div class="offer-card">
+    <div class="offer-card rv">
       <img class="dog" src="/img/caramelo-apontando.webp" alt="Caramelo apontando">
       <ul>
         <li>App Caramelo Finanças no seu celular, para sempre</li>
@@ -183,7 +222,7 @@ footer p{margin:6px 0}
         <li>Seus dados ficam só no seu celular, ninguém mais vê</li>
       </ul>
       <div class="bonus"><b>Bônus:</b> Planilha Sempre no Azul (Excel e Google Planilhas) para quem prefere o computador.</div>
-      <div class="price"><small>R$</small><b id="preco">27</b><small>à vista</small></div>
+      <div class="price"><small>R$</small><b id="preco">47</b><small>à vista</small></div>
       <a class="cta" id="checkout" href="#">Quero meu acesso agora</a>
       <div class="guarantee"><span>7<br>dias</span><div><b>Garantia de 7 dias.</b> Se não gostar, devolvemos 100% do seu dinheiro. Sem perguntas.</div></div>
     </div>
@@ -205,20 +244,48 @@ footer p{margin:6px 0}
   </div>
 </section>
 
+<div class="bar" id="bar"><div><b>Caramelo Finanças</b><small>Pagamento único de R$ <span class="pz">47</span></small></div><a class="cta" href="#oferta">Quero</a></div>
+
 <footer>
   <div class="wrap">
     <p><b style="color:#fff">Caramelo Finanças</b>, do canal Sempre no Azul no YouTube.</p>
     <p>Ferramenta de organização financeira. Não é recomendação de investimento.</p>
   </div>
 </footer>
+<div style="height:76px"></div>
 
 <script>
 /* ===== EDITE AQUI ===== */
 const LINK_CHECKOUT = "https://pay.kiwify.com.br/SEU-LINK-AQUI";
-const PRECO = "27";
+const PRECO = "47";
 /* ====================== */
 document.getElementById("checkout").href = LINK_CHECKOUT;
 document.getElementById("preco").textContent = PRECO;
+document.querySelectorAll(".pz").forEach(e => e.textContent = PRECO);
+
+/* som do vídeo */
+const hv = document.getElementById("hv"), snd = document.getElementById("snd");
+snd.addEventListener("click", () => {
+  if (hv.muted) { hv.muted = false; hv.currentTime = 0; hv.play(); snd.textContent = "🔇 Tirar som"; }
+  else { hv.muted = true; snd.textContent = "🔊 Ativar som"; }
+});
+
+/* animações ao rolar */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce && "IntersectionObserver" in window) {
+  document.documentElement.classList.add("js");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .15});
+  document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = (i % 3) * 90 + "ms"; io.observe(el); });
+}
+
+/* barra de compra fixa */
+const bar = document.getElementById("bar"), oferta = document.getElementById("oferta");
+const onScroll = () => {
+  const passouHero = scrollY > innerHeight * 0.8;
+  const r = oferta.getBoundingClientRect(); const vendoOferta = r.top < innerHeight && r.bottom > 0;
+  bar.classList.toggle("on", passouHero && !vendoOferta);
+};
+addEventListener("scroll", onScroll, {passive: true}); onScroll();
 </script>
 </body>
 </html>

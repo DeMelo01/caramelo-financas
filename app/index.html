@@ -166,6 +166,20 @@ button{cursor:pointer}
 .limit .mid{flex:1;min-width:0}
 .limit input{width:104px;text-align:right;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px}
 .small{font-size:12px;color:var(--muted)}
+.how{display:grid;gap:14px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--on-navy);display:grid;place-items:center;font-weight:800;font-size:13px}
+.step>div>b{display:block}
+.step p,.tip p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.tip{margin-top:10px;background:color-mix(in srgb,var(--gold) 18%,var(--surface));border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.welcome .wtop{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 26px,transparent 26px 64px),radial-gradient(120% 90% at 50% 40%,#2A4BB8,var(--navy));color:var(--on-navy);text-align:center;padding-block:36px 80px;border-radius:0 0 32px 32px}
+.wdog{width:120px;height:120px;border-radius:50%;border:5px solid var(--gold);margin:0 auto 16px;display:block;object-fit:cover}
+.welcome h1{font-family:var(--display);font-weight:900;font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.welcome h1 span{display:inline-block;text-transform:uppercase;border-bottom:4px solid var(--gold);padding-bottom:2px}
+.welcome .wtop p{margin:0 auto;max-width:32ch;color:var(--sky)}
+.wbody{margin-top:-52px;display:grid;gap:18px}
+.wbody .card{box-shadow:0 10px 30px rgba(11,30,91,.12)}
+.wlist{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-weight:600}
 </style>
 
 </head>
@@ -203,7 +217,7 @@ const today = () => iso(new Date());
 function sample(){
   const now = new Date(), ym = iso(now).slice(0,7), prev = addMonths(ym,-1);
   const d = (m,day) => `${m}-${pad(Math.min(day, 28))}`;
-  const L = (m,day,desc,tipo,cat,valor) => ({id:uid(),data:d(m,day),desc,tipo,cat,valor,ex:true});
+  const L = (m,day,desc,tipo,cat,valor) => ({id:uid(),data:d(m,day),desc,tipo,cat,valor});
   const lanc = [
     L(prev,5,"Salário","e","Salário",3200), L(prev,6,"Aluguel","s","Moradia",950), L(prev,8,"Mercado do mês","s","Mercado",680),
     L(prev,10,"Conta de luz","s","Contas (luz, água, net)",160), L(prev,14,"Pizza de sexta","s","Restaurante e delivery",210), L(prev,20,"Parcela do cartão","s","Cartão e dívidas",420),
@@ -214,23 +228,25 @@ function sample(){
     L(ym,18,"Parcela do cartão","s","Cartão e dívidas",300), L(ym,20,"Guardei na reserva","s","Guardei / investi",250), L(ym,22,"Curso online","s","Educação",49.9)
   ];
   return {
-    v:1, ex:true, lanc,
+    v:1, ex:false, nome:"Ana", lanc,
     orc: {"Moradia":1000,"Mercado":700,"Restaurante e delivery":150,"Transporte":300,"Lazer":200,"Assinaturas":60,"Compras":200},
     dividas: [
-      {id:uid(),nome:"Cartão de crédito",saldo:2800,juros:12,min:350,ex:true},
-      {id:uid(),nome:"Empréstimo pessoal",saldo:4500,juros:4,min:400,ex:true},
-      {id:uid(),nome:"Crediário da loja",saldo:600,juros:3,min:120,ex:true}],
+      {id:uid(),nome:"Cartão de crédito",saldo:2800,juros:12,min:350},
+      {id:uid(),nome:"Empréstimo pessoal",saldo:4500,juros:4,min:400},
+      {id:uid(),nome:"Crediário da loja",saldo:600,juros:3,min:120}],
     extra: 200,
     metas: [
-      {id:uid(),nome:"Reserva de emergência",valor:9000,guardado:1250,prazo:iso(new Date(now.getFullYear()+1,now.getMonth(),1)),ex:true},
-      {id:uid(),nome:"Viagem de férias",valor:4000,guardado:800,prazo:iso(new Date(now.getFullYear(),now.getMonth()+10,1)),ex:true}]
+      {id:uid(),nome:"Reserva de emergência",valor:9000,guardado:1250,prazo:iso(new Date(now.getFullYear()+1,now.getMonth(),1))},
+      {id:uid(),nome:"Viagem de férias",valor:4000,guardado:800,prazo:iso(new Date(now.getFullYear(),now.getMonth()+10,1))}]
   };
 }
-function empty(){ return {v:1, ex:false, lanc:[], orc:{}, dividas:[], extra:0, metas:[]}; }
+function empty(){ return {v:1, ex:false, nome:"", lanc:[], orc:{}, dividas:[], extra:0, metas:[]}; }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
-if (!S || !Array.isArray(S.lanc)) S = sample();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+if (!S || !Array.isArray(S.lanc) || (S.ex && !S.nome)) S = empty();
+const DEMO = location.hash === "#demo";   // modo vitrine para gravar tela: dados de exemplo, nada é salvo
+if (DEMO) S = sample();
+function save(){ if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 
 let view = "inicio", ym = today().slice(0,7);
 
@@ -267,7 +283,7 @@ function bolaDeNeve(){
 
 /* ---------- caramelo messages ---------- */
 function fala(md){
-  if (!md.ent && !md.sai) return ["zero", "Nada anotado neste mês ainda. Toque no + e lance seu primeiro gasto."];
+  if (!md.ent && !md.sai) return ["zero", `${S.nome ? esc(S.nome) + ", n" : "N"}ada anotado neste mês ainda. Toque no + vermelho e anote seu primeiro gasto ou o seu salário.`];
   if (md.saldo >= 0){
     const p = md.ent ? Math.round(md.saldo/md.ent*100) : 0;
     if (p >= 20) return ["ok", `Você está no azul! Sobraram ${p}% do que entrou. Que tal mandar uma parte pra uma meta?`];
@@ -289,7 +305,7 @@ const svg = {
 
 function header(withMonth=true){
   return `<header class="top"><div class="wrap">
-    <div class="brand"><img src="${LOGO}" alt="Caramelo"><div><b>Caramelo Finanças</b><small>Organizador do canal Sempre no Azul</small></div><span class="sp"></span>
+    <div class="brand"><img src="${LOGO}" alt="Caramelo"><div><b>Caramelo Finanças</b><small>${S.nome ? "Olá, " + esc(S.nome) + "!" : "Organizador do canal Sempre no Azul"}</small></div><span class="sp"></span>
     <button class="iconbtn" data-act="config" aria-label="Ajustes e backup">${svg.gear}</button></div>
     ${withMonth ? `<div class="month"><button data-act="prev" aria-label="Mês anterior">‹</button><span>${ymLabel(ym)}</span><button data-act="next" aria-label="Próximo mês">›</button></div>` : ""}
   </div></header>`;
@@ -311,7 +327,6 @@ function vInicio(){
       <div class="split"><div><small>Entrou</small><b class="num in">${fmt(md.ent)}</b></div><div><small>Saiu</small><b class="num out">${fmt(md.sai)}</b></div></div>
       <div class="status ${k}"><img src="${LOGO}" alt=""><span>${msg}</span></div>
     </section>
-    ${exBanner()}
     <section class="sec"><h2>Para onde foi o dinheiro</h2>
       ${cats.length ? `<div class="card bars">${cats.map(([c,v])=>{const p = md.sai? v/md.sai*100:0; return `<div class="bar"><div class="row"><span>${ICON[c]||"📦"} ${esc(c)}</span><span class="num"><b>${fmt(v)}</b> · ${Math.round(p)}%</span></div><div class="track"><div class="fill" style="width:${p.toFixed(1)}%"></div></div></div>`}).join("")}</div>`
       : `<div class="card empty">Nenhum gasto neste mês.</div>`}
@@ -319,6 +334,45 @@ function vInicio(){
     <section class="sec"><h2>Últimos lançamentos <button class="link" data-go="extrato">Ver todos</button></h2>
       <div class="card list">${recent.length ? recent.map(itemRow).join("") : `<div class="empty"><img src="${LOGO}" alt="">Toque no <b>+</b> para lançar um gasto ou uma entrada.</div>`}</div>
     </section>
+    ${comoFunciona()}
+  </main>`;
+}
+
+function comoFunciona(){
+  const passos = [
+    ["Anote tudo", "Toque no <b>+</b> vermelho sempre que gastar ou receber dinheiro. Escolha o valor e a categoria."],
+    ["Veja o mês", "Aqui no <b>Início</b> você vê quanto entrou, quanto saiu, quanto sobrou e para onde foi cada real. Use as setas para trocar de mês."],
+    ["Monte seu orçamento", "Em <b>Orçamento</b>, defina quanto pode gastar por mês em cada categoria. A barra avisa quando está perto do limite."],
+    ["Saia das dívidas", "Em <b>Dívidas</b>, cadastre o que você deve. O app mostra qual pagar primeiro e quando você fica livre."],
+    ["Junte dinheiro", "Em <b>Metas</b>, crie objetivos como a reserva de emergência e veja quanto guardar por mês."],
+    ["Faça backup", "Seus dados ficam só neste celular. Na <b>engrenagem</b> lá em cima, copie o backup de vez em quando."]
+  ];
+  return `<section class="sec" id="como"><h2>Como funciona</h2>
+    <div class="card how">${passos.map(([t,d],i)=>`<div class="step"><span class="n">${i+1}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
+    <div class="card tip"><b>Dica: coloque o app na tela do celular</b><p><b>Android (Chrome):</b> toque nos três pontinhos ⋮ e em "Adicionar à tela inicial".<br><b>iPhone (Safari):</b> toque em Compartilhar e em "Adicionar à Tela de Início".</p></div>
+  </section>`;
+}
+
+function vBoasVindas(){
+  return `<main class="welcome">
+    <div class="wtop"><div class="wrap">
+      <img class="wdog" src="${LOGO}" alt="Caramelo">
+      <h1>Boas-vindas ao <span>Caramelo Finanças</span></h1>
+      <p>Eu sou o Caramelo e vou te ajudar a organizar seu dinheiro e ficar sempre no azul.</p>
+    </div></div>
+    <div class="wrap wbody">
+      <form id="wform" class="card" novalidate>
+        <div class="field"><label for="w-nome">Como você quer ser chamado?</label><input id="w-nome" autocomplete="given-name" placeholder="Seu nome ou apelido" maxlength="30"></div>
+        <div class="err" id="w-err"></div>
+        <button class="btn block" type="submit">Começar</button>
+      </form>
+      <ul class="wlist">
+        <li>📊 Veja para onde vai o seu salário</li>
+        <li>🎯 Defina limites e metas</li>
+        <li>💳 Saiba qual dívida pagar primeiro</li>
+        <li>🔒 Seus dados ficam só no seu celular</li>
+      </ul>
+    </div>
   </main>`;
 }
 
@@ -407,6 +461,9 @@ function renderTabs(){
     `<button class="tab" data-go="${id}" ${view===id?'aria-current="page"':""}>${i}<span>${l}</span></button>`).join("");
 }
 function render(){
+  const novo = !S.nome && !DEMO;
+  document.querySelector(".tabs").hidden = novo;
+  if (novo){ $("#app").innerHTML = vBoasVindas(); return; }
   const V = {inicio:vInicio, extrato:vExtrato, orcamento:vOrcamento, dividas:vDividas, metas:vMetas};
   $("#app").innerHTML = (V[view]||vInicio)();
   renderTabs();
@@ -517,12 +574,14 @@ function sheetConfig(){
   const theme = document.documentElement.dataset.theme || "auto";
   openSheet(`<h3>Ajustes e backup</h3>
     <div class="field"><label>Tema</label><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[["auto","Automático"],["light","Claro"],["dark","Escuro"]].map(([k,l])=>`<button data-theme-set="${k}" aria-pressed="${theme===k}" style="${theme===k?"background:var(--navy);color:#fff":""}">${l}</button>`).join("")}</div></div>
+    <div class="field"><label for="c-nome">Seu nome</label><div style="display:flex;gap:8px"><input id="c-nome" value="${esc(S.nome||"")}" maxlength="30"><button class="btn sm" id="c-nome-ok" type="button">Salvar</button></div></div>
     <p class="small">Seus dados ficam só neste aparelho. Ninguém mais vê. Faça backup de vez em quando para não perder nada se trocar de celular.</p>
     <div class="actions" style="margin-bottom:14px"><button class="btn ghost" id="c-copy">Copiar backup</button></div>
     <div class="field"><label for="c-txt">Restaurar backup</label><textarea id="c-txt" placeholder="Cole aqui o texto do backup"></textarea></div>
     <div class="err" id="c-err"></div>
     <div class="actions"><button class="btn" id="c-rest">Restaurar</button><button class="btn danger" id="c-wipe">Apagar tudo</button></div>`, sh=>{
     sh.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{ const k=b.dataset.themeSet; if(k==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=k; try{localStorage.setItem(KEY+"-theme",k)}catch(e){} sheetConfig(); });
+    sh.querySelector("#c-nome-ok").onclick = () => { const n = sh.querySelector("#c-nome").value.trim(); if (n){ S.nome = n; save(); render(); toast("Nome atualizado"); } };
     sh.querySelector("#c-copy").onclick = async () => { const txt = JSON.stringify(S); try { await navigator.clipboard.writeText(txt); toast("Backup copiado. Cole num lugar seguro."); } catch(e){ const ta = sh.querySelector("#c-txt"); ta.value = txt; ta.select(); toast("Selecionei o backup. Copie com Ctrl+C."); } };
     sh.querySelector("#c-rest").onclick = () => { try { const o = JSON.parse(sh.querySelector("#c-txt").value); if (!Array.isArray(o.lanc)) throw 0; S = o; save(); closeSheet(); render(); toast("Backup restaurado"); } catch(e){ sh.querySelector("#c-err").textContent = "Esse texto não parece um backup do Caramelo Finanças."; } };
     const w = sh.querySelector("#c-wipe"); w.onclick = () => { if (w.dataset.armed){ S = empty(); save(); closeSheet(); render(); toast("Tudo apagado. Começo novo!"); } else { w.dataset.armed = 1; w.textContent = "Toque de novo para apagar"; } };
@@ -552,6 +611,14 @@ document.addEventListener("click", e=>{
 document.addEventListener("change", e=>{
   if (e.target.dataset.lim !== undefined){ const v = parseBR(e.target.value); if (v>0) S.orc[e.target.dataset.lim] = v; else delete S.orc[e.target.dataset.lim]; save(); render(); }
   if (e.target.dataset.extra !== undefined){ const v = parseBR(e.target.value); S.extra = v>0 ? v : 0; save(); render(); }
+});
+document.addEventListener("submit", e=>{
+  if (e.target.id !== "wform") return;
+  e.preventDefault();
+  const n = $("#w-nome").value.trim();
+  if (!n) { $("#w-err").textContent = "Digite seu nome ou apelido para começar."; return; }
+  S.nome = n; save(); view = "inicio"; render(); window.scrollTo(0,0);
+  toast("Prazer, " + n + "! Toque no + para anotar seu primeiro gasto.");
 });
 document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeSheet(); });
 try { const t = localStorage.getItem(KEY+"-theme"); if (t && t!=="auto") document.documentElement.dataset.theme = t; } catch(e){}

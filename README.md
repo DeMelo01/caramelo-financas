@@ -12,7 +12,7 @@ Em `index.html`, no fim do arquivo, troque:
 
 ```js
 const LINK_CHECKOUT = "https://pay.kiwify.com.br/SEU-LINK-AQUI";
-const PRECO = "27";
+const PRECO = "47";
 ```
 
 ## Publicar na Vercel
